@@ -14,10 +14,18 @@ df1 = df1[['Text Aduan', 'Kategori']].rename(columns={'Text Aduan': 'text', 'Kat
 
 df2 = pd.read_excel('SP4N LAPOR! co data 11062026.xlsx', header=5)
 df2 = df2.dropna(subset=['Isi Laporan Akhir', 'Kategori'])
-df2['text'] = df2['Judul Laporan'].fillna('') + " " + df2['Isi Laporan Akhir'].fillna('')
+df2['text'] = df2['Isi Laporan Akhir']
 df2 = df2[['text', 'Kategori']].rename(columns={'Kategori': 'label'})
 
-df = pd.concat([df1, df2], ignore_index=True)
+# Memuat Dataset Tambahan Balancing (jika ada)
+if os.path.exists('Dataset_Tambahan_Balancing.xlsx'):
+    df3 = pd.read_excel('Dataset_Tambahan_Balancing.xlsx')
+    df3 = df3.dropna(subset=['Text Aduan'])
+    df3 = df3[['Text Aduan', 'Kategori']].rename(columns={'Text Aduan': 'text', 'Kategori': 'label'})
+    df = pd.concat([df1, df2, df3], ignore_index=True)
+else:
+    df = pd.concat([df1, df2], ignore_index=True)
+
 print(f"Total data setelah digabung: {len(df)} baris")
 
 print("Mulai proses cleaning, case folding, stopword removal, dan stemming...")
@@ -64,9 +72,9 @@ with open("training/models/label_mapping.txt", "w") as f:
     for k, v in mapping.items():
         f.write(f"{v}: {k}\n")
 
-# Melakukan pembobotan TF-IDF pada teks yang sudah dibersihkan
-print("Melakukan pembobotan TF-IDF...")
-tfidf = TfidfVectorizer()
+# Melakukan pembobotan TF-IDF pada teks yang sudah dibersihkan (menggunakan unigram & bigram)
+print("Melakukan pembobotan TF-IDF (Unigram + Bigram)...")
+tfidf = TfidfVectorizer(ngram_range=(1, 2), max_features=10000)
 X_tfidf = tfidf.fit_transform(df['text_clean'])
 
 # Menyimpan dataframe hasil preprocessing

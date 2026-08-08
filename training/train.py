@@ -25,7 +25,7 @@ print("4. Membagi data latih dan data uji (80% latih, 20% uji)...")
 X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
 
 print("5. Melatih model SVM...")
-model_svm = SVC(kernel='linear', random_state=42)
+model_svm = SVC(kernel='linear', class_weight='balanced', random_state=42)
 model_svm.fit(X_train, y_train)
 
 print("6. Menguji model SVM...")

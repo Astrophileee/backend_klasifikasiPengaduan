@@ -1,0 +1,5 @@
+0: Bidang Sumber Daya Air(SDA)
+1: Bidang Tata Ruang
+2: bidang Bina Kontruksi dan Teknik(Binkon)
+3: bidang Jalan
+4: bukan pupr
